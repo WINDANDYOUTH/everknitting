@@ -57,23 +57,66 @@ test("quantity changes merge only matching variants and respect limits", () => {
     assert.equal(shop.addVariant(first, product, "variant_m", n), null);
   assert.equal(shop.addVariant([], product, "variant_unknown", 1), null);
 });
-test("links stay unlisted and merchant uploads are not changed", () => {
-  const { shopImage } = load("lib/collection.ts");
-  for (const name of [
-    "components/sections/Header.tsx",
-    "app/[locale]/(website)/page.tsx",
-    "components/sections/HeroSection.tsx",
-  ]) {
-    assert.doesNotMatch(
-      readFileSync(name, "utf8"),
-      /href="\/shop|ek-womens-cashmere-sweaters|<Collection/,
-    );
-  }
+test("only curated styles are listed and merchant uploads are preserved", () => {
+  const { shopImage, publicStyles } = load("lib/collection.ts");
+  assert.deepEqual(
+    [...publicStyles],
+    [
+      "ek-womens-cashmere-sweaters",
+      "ek-merino-wool-sweaters",
+      "ek-cotton-knit-sweaters",
+      "ek-pullover-hoodies",
+    ],
+  );
+  const collection = readFileSync("app/[locale]/shop/page.tsx", "utf8");
+  assert.match(collection, /publicStyles.map/);
+  assert.match(collection, /loadShopProduct/);
+  assert.doesNotMatch(collection, /49\.99/);
+  assert.match(
+    readFileSync("components/sections/Header.tsx", "utf8"),
+    /href: "\/shop"/,
+  );
+  assert.match(
+    readFileSync("components/sections/HeroSection.tsx", "utf8"),
+    /href="\/shop"/,
+  );
   const local = shopImage("https://everknitting.com/products/wool-blend.png");
   assert.equal(local, "/knitwear/wool-blend.webp");
   assert.ok(readFileSync("public" + local).byteLength > 0);
   const external = "https://uploads.example.invalid/products/wool-blend.png";
   assert.equal(shopImage(external), external);
+});
+test("sample pricing survives a restored cart and never prices custom lines", () => {
+  const sample = {
+    id: "variant_sample",
+    title: "Sample",
+    sample_price_usd: 49.99,
+  };
+  const style = shop.productSchema.parse({
+    ...product,
+    variants: [...product.variants, sample],
+  });
+  const first = shop.addVariant([], style, "variant_sample", 2);
+  const mixed = shop.addVariant(first, style, "variant_l", 25);
+  assert.equal(
+    shop.sampleSubtotal(
+      shop.cartSchema.parse(JSON.parse(JSON.stringify(mixed))),
+    ),
+    99.98,
+  );
+  assert.equal(
+    shop.sampleSubtotal(shop.addVariant(mixed, style, "variant_sample", 1)),
+    149.97,
+  );
+  assert.equal(shop.sampleSubtotal(mixed.slice(1)), 0);
+  for (const sample_price_usd of [0, -1, 1.234])
+    assert.equal(
+      shop.productSchema.safeParse({
+        ...product,
+        variants: [{ ...sample, sample_price_usd }],
+      }).success,
+      false,
+    );
 });
 test("saved carts still load with or without thumbnails", () => {
   const old = shop.addVariant([], product, "variant_m", 2);
@@ -123,6 +166,7 @@ test("untrusted prices, duplicate items and spam cannot reach Medusa", async () 
     { items: [] },
     { items: [...order.items, ...order.items] },
     { items: [{ ...order.items[0], price: 0 }] },
+    { items: [{ ...order.items[0], sample_price_usd: 0.01 }] },
     { status: "paid" },
     { currency_code: "usd" },
   ])

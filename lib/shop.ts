@@ -8,6 +8,12 @@ export const handleSchema = z
   .min(1)
   .max(255)
   .regex(/^[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u);
+const samplePrice = z
+  .number()
+  .finite()
+  .positive()
+  .refine((amount) => Math.round(amount * 100) / 100 === amount)
+  .optional();
 export const productSchema = z.object({
   handle: handleSchema,
   title: z.string().min(1),
@@ -20,7 +26,12 @@ export const productSchema = z.object({
     ),
   variants: z
     .array(
-      z.object({ id: variantId, title: z.string(), sku: z.string().nullish() }),
+      z.object({
+        id: variantId,
+        sample_price_usd: samplePrice,
+        title: z.string(),
+        sku: z.string().nullish(),
+      }),
     )
     .min(1),
 });
@@ -31,6 +42,7 @@ export const cartSchema = z
     itemSchema.extend({
       title: z.string(),
       variant: z.string(),
+      sample_price_usd: samplePrice,
       handle: handleSchema,
       image: z
         .string()
@@ -79,7 +91,26 @@ export function addVariant(
       title: product.title,
       handle: product.handle,
       variant: variant.title,
+      sample_price_usd: variant.sample_price_usd,
       ...(product.images[0] ? { image: product.images[0] } : {}),
     },
   ];
+}
+
+export function sampleSubtotal(cart: Cart) {
+  return (
+    cart.reduce(
+      (sum, line) =>
+        sum + Math.round((line.sample_price_usd ?? 0) * 100) * line.quantity,
+      0,
+    ) / 100
+  );
+}
+
+export function usd(amount: number, locale: string) {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    currencyDisplay: "code",
+  }).format(amount);
 }

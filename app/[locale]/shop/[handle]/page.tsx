@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { publicStyles } from "@/lib/collection";
 import { loadShopProduct } from "@/lib/shop-server";
 import { BUSINESS_CONTACT } from "@/lib/contact";
 import { Shop } from "@/components/shop/Shop";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Made to order",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; handle: string }>;
+}): Promise<Metadata> {
+  const { locale, handle } = await params;
+  const listed = publicStyles.includes(handle);
+  const t = await getTranslations({ locale, namespace: "shop" });
+  return {
+    title: listed ? t("collection") : t("made"),
+    robots: { index: listed, follow: listed },
+    referrer: "no-referrer",
+  };
+}
 
 export default async function OrderLink({
   params,

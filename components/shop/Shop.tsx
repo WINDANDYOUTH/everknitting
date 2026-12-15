@@ -2,10 +2,10 @@
 import Image from "next/image";
 import { shopImage } from "@/lib/collection";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ShoppingCart } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { addVariant, type ShopProduct } from "@/lib/shop";
+import { addVariant, usd, type ShopProduct } from "@/lib/shop";
 import { useCart } from "./CartProvider";
 import { ShopFrame, button, heading, eyebrow, field, label } from "./ShopFrame";
 import { Quantity } from "./Quantity";
@@ -78,7 +78,12 @@ export function Shop({ product }: { product: ShopProduct }) {
   const nav = useTranslations("navigation");
   const router = useRouter();
   const { cart, saveCart, ready } = useCart();
-  const [variant, setVariant] = useState(product.variants[0].id);
+  const locale = useLocale();
+  const sample = product.variants.find((v) => v.sample_price_usd);
+  const [variant, setVariant] = useState(sample?.id ?? product.variants[0].id);
+  const price = product.variants.find(
+    (v) => v.id === variant,
+  )?.sample_price_usd;
   const [count, setCount] = useState(1);
   const [error, setError] = useState("");
   const [moving, setMoving] = useState(false);
@@ -95,21 +100,30 @@ export function Shop({ product }: { product: ShopProduct }) {
   return (
     <ShopFrame>
       <Link
-        href="/"
+        href="/shop"
         className="mb-6 inline-flex items-center gap-2 text-sm hover:underline"
       >
         <ArrowLeft size={16} />
-        {nav("home")}
+        {nav("shop")}
       </Link>
       <div className="grid items-center gap-7 md:grid-cols-[1.15fr_1fr] md:gap-12 lg:gap-20">
         <Gallery product={product} />
         <section className="min-w-0">
-          <p className={eyebrow}>{t("made")}</p>
+          <p className={eyebrow}>{price ? t("sample") : t("made")}</p>
           <h1 className={heading + " mt-4"}>{product.title}</h1>
-          {product.description && (
-            <p className="mt-5 whitespace-pre-line break-words text-base leading-7 text-muted-foreground">
-              {product.description}
+          <p className="mt-4 text-xl font-medium tabular-nums">
+            {price ? usd(price, locale) : t("byQuote")}
+          </p>
+          {price ? (
+            <p className="mt-4 text-muted-foreground leading-7">
+              {t("sampleNote")}
             </p>
+          ) : (
+            product.description && (
+              <p className="mt-5 whitespace-pre-line break-words text-base leading-7 text-muted-foreground">
+                {product.description}
+              </p>
+            )
           )}
           <div className="mt-7 space-y-5 border-t border-border pt-6">
             {product.variants.length > 1 && (
@@ -122,8 +136,11 @@ export function Shop({ product }: { product: ShopProduct }) {
                 >
                   {product.variants.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {v.title}
-                      {v.sku ? " · " + v.sku : ""}
+                      {v.sample_price_usd
+                        ? t("sample")
+                        : v.title === "Made to order"
+                          ? t("made")
+                          : v.title + (v.sku ? " · " + v.sku : "")}
                     </option>
                   ))}
                 </select>
