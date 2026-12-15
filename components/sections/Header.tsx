@@ -11,6 +11,7 @@ import { LanguageSwitcher } from "@/components/i18n";
 import { useTranslations } from "next-intl";
 import { ThemeSwitcher, ThemeToggle } from "@/components/ui/theme-switcher";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { CartLink } from "@/components/shop/CartProvider";
 
 const NAV_LINKS = [
   { nameKey: "manufacturing", href: "/manufacturing" },
@@ -117,7 +118,7 @@ export default function Header() {
           </div>
 
           {/* Center: Desktop Nav - Uses flex-1 to fill available space */}
-          <nav className="hidden xl:flex flex-1 items-center justify-center gap-4 xl:gap-6 2xl:gap-8 mx-4 xl:mx-8">
+          <nav className="hidden xl:flex flex-1 items-center justify-center gap-4 2xl:gap-7 mx-4 2xl:mx-8">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -141,10 +142,10 @@ export default function Header() {
           {/* Right: Theme, Language, CTA & Mobile Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-3 shrink-0 ml-auto xl:ml-0">
             {/* Theme Switcher (Desktop) */}
-            <ThemeSwitcher className="hidden xl:flex" />
+            <ThemeSwitcher className="hidden 2xl:flex" />
             
             {/* Theme Toggle (Tablet - more compact) */}
-            <ThemeToggle className="hidden lg:flex xl:hidden" />
+            <ThemeToggle className="hidden lg:flex 2xl:hidden" />
             
             {/* Language Switcher (Desktop) */}
             <LanguageSwitcher className="hidden md:block" />
@@ -165,6 +166,8 @@ export default function Header() {
               <span>{t("getQuote")}</span>
             </Link>
 
+            <CartLink />
+            <Link href="/checkout" className="py-2 text-sm font-semibold hover:underline">{t("checkout")}</Link>
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

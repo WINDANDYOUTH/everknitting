@@ -1,6 +1,11 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
+
+function usePrivateCheckout() {
+  return /\/checkout\/?$/.test(usePathname() || "");
+}
 
 /**
  * Google Tag Manager Component
@@ -27,6 +32,7 @@ interface GoogleTagManagerProps {
 }
 
 export function GoogleTagManager({ gtmId }: GoogleTagManagerProps) {
+  if (usePrivateCheckout()) return null;
   // Don't render if no GTM ID provided
   if (!gtmId) {
     if (process.env.NODE_ENV === "development") {
@@ -66,6 +72,7 @@ interface GTMNoScriptProps {
 }
 
 export function GTMNoScript({ gtmId }: GTMNoScriptProps) {
+  if (usePrivateCheckout()) return null;
   if (!gtmId) return null;
 
   return (
