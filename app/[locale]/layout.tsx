@@ -10,6 +10,7 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { Locale, locales } from '@/i18n/config';
+import { CartProvider } from "@/components/shop/CartProvider";
 
 type Props = {
   children: React.ReactNode;
@@ -47,7 +48,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         }}
         suppressHydrationWarning
       />
-      {children}
+      <CartProvider>{children}</CartProvider>
     </NextIntlClientProvider>
   );
 }
