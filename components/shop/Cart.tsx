@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { shopImage } from "@/lib/collection";
 import { ArrowLeft, ArrowRight, ShoppingCart, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { sampleSubtotal, usd } from "@/lib/shop";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCart } from "./CartProvider";
 import { button, eyebrow, heading, ShopFrame } from "./ShopFrame";
@@ -11,7 +12,7 @@ import { Quantity } from "./Quantity";
 export function CartEmpty({ checkout = false }: { checkout?: boolean }) {
   const t = useTranslations("shop");
   const { ready } = useCart();
-  const nav = useTranslations("navigation");
+
   return (
     <section
       role="status"
@@ -29,8 +30,8 @@ export function CartEmpty({ checkout = false }: { checkout?: boolean }) {
           <p className="leading-relaxed text-muted-foreground">
             {t("emptyHint")}
           </p>
-          <Link className={button} href="/contact-us">
-            {nav("contact")}
+          <Link className={button} href="/shop">
+            {t("browse")}
             <ArrowRight size={17} />
           </Link>
         </>
@@ -41,6 +42,7 @@ export function CartEmpty({ checkout = false }: { checkout?: boolean }) {
 
 export function CartLines({ editable = false }: { editable?: boolean }) {
   const t = useTranslations("shop");
+  const locale = useLocale();
   const { cart, saveCart } = useCart();
   return (
     <ul className="divide-y divide-border">
@@ -69,7 +71,11 @@ export function CartLines({ editable = false }: { editable?: boolean }) {
             <span className="min-w-0 break-words">
               <span className="font-medium">{line.title}</span>
               <span className="mt-1 block text-sm text-muted-foreground">
-                {line.variant === "Made to order" ? t("made") : line.variant}
+                {line.sample_price_usd
+                  ? t("sample") + " · " + usd(line.sample_price_usd, locale)
+                  : line.variant === "Made to order"
+                    ? t("made")
+                    : line.variant}
               </span>
             </span>
           </Link>
@@ -105,13 +111,29 @@ export function CartLines({ editable = false }: { editable?: boolean }) {
 
 export function CartTotals() {
   const t = useTranslations("shop");
-  const { total } = useCart();
+  const { cart, total } = useCart();
+  const locale = useLocale();
+  const subtotal = sampleSubtotal(cart);
   return (
     <dl className="space-y-3 border-y border-border py-5 text-sm">
       <div className="flex items-start justify-between gap-4">
         <dt>{t("quantity")}</dt>
         <dd className="font-medium tabular-nums">{total}</dd>
       </div>
+      {subtotal > 0 && (
+        <div className="flex items-start justify-between gap-4">
+          <dt>{t("subtotal")}</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {usd(subtotal, locale)}
+          </dd>
+        </div>
+      )}
+      {cart.some((line) => !line.sample_price_usd) && (
+        <div className="flex items-start justify-between gap-4">
+          <dt>{t("made")}</dt>
+          <dd className="text-right font-medium">{t("byQuote")}</dd>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-4">
         <dt>{t("total")}</dt>
         <dd className="text-right font-medium">{t("onInvoice")}</dd>
@@ -130,11 +152,11 @@ export function CartPage() {
       ) : (
         <>
           <Link
-            href={"/shop/" + encodeURIComponent(cart[cart.length - 1].handle)}
+            href="/shop"
             className="mb-7 inline-flex items-center gap-2 text-sm hover:underline"
           >
             <ArrowLeft size={16} />
-            {t("back")}
+            {t("browse")}
           </Link>
           <div className="grid items-start gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
             <section>

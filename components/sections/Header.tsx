@@ -14,6 +14,7 @@ import { BrandLogo } from "@/components/ui/BrandLogo";
 import { CartLink } from "@/components/shop/CartProvider";
 
 const NAV_LINKS = [
+  { nameKey: "shop", href: "/shop" },
   { nameKey: "manufacturing", href: "/manufacturing" },
   { nameKey: "materials", href: "/materials" },
   { nameKey: "process", href: "/process" },

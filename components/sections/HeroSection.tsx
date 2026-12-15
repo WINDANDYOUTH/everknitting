@@ -3,12 +3,15 @@
 
 import React, { useState } from "react";
 import { QuoteButton } from "@/components/ui/QuoteButton";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { RainbowButton } from "@/components/ui/rainbow-button";
 import { SampleConsultationModal } from "@/components/ui/SampleConsultationModal";
 
 export default function HeroSection() {
   const t = useTranslations("hero");
+  const shop = useTranslations("shop");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const badges = [
@@ -62,7 +65,11 @@ export default function HeroSection() {
         </div>
 
         {/* CTAs */}
-        <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <Link href="/shop" className="inline-flex h-12 items-center justify-center gap-3 rounded-md bg-[#533e32] px-6 text-sm font-semibold text-white transition hover:bg-[#705545]">
+            {shop("browse")}
+            <ArrowRight size={16} aria-hidden />
+          </Link>
           {/* Quote button with GA4 tracking */}
           <QuoteButton 
             source="hero_cta"
