@@ -33,6 +33,18 @@ function publicSources(directory) {
   });
 }
 
+test("the shared terms identify the merchant and link to Ever Knitting support", () => {
+  const terms = read("content/legal/terms.mdx");
+  const section = terms.match(/^## Merchant information\s+([\s\S]+?)^## /m)?.[1];
+  assert.ok(section);
+  for (const detail of [
+    "everknitting.com", "Airwallex", "Apollo Creative International Limited",
+    "阿波羅創意國際有限公司", "81350975", "Koon Wo Industrial Building",
+    "Kwai Chung, Hong Kong", "mailto:info@everknitting.com",
+  ]) assert.ok(section.includes(detail), detail);
+  assert.doesNotMatch(terms, /^# Terms of Service$/m);
+});
+
 test("old founding years and reply promises are absent from public source", () => {
   for (const path of ["app", "components", "lib", "messages", "content"].flatMap(publicSources)) {
     const text = read(path);

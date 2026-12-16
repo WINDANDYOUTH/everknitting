@@ -31,7 +31,7 @@ export default async function LegalPage({ params }: Props) {
   const headings = getHeadings(content);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-16 flex flex-col md:flex-row gap-12">
+    <div className="max-w-6xl mx-auto px-5 pt-24 sm:pt-32 pb-16 flex flex-col md:flex-row gap-12">
       {/* Sidebar Navigation */}
       <aside className="md:w-1/4 sticky top-24 h-fit hidden md:block">
         <h2 className="text-lg font-bold mb-4 uppercase tracking-wider text-gray-500">Navigation</h2>
@@ -50,10 +50,10 @@ export default async function LegalPage({ params }: Props) {
       </aside>
 
       {/* Main Content */}
-      <main className="md:w-3/4 prose prose-slate max-w-none prose-headings:scroll-mt-28">
-        <header className="mb-10 not-prose border-b pb-8">
-          <h1 className="text-4xl font-extrabold text-slate-900 mb-4">{meta.title}</h1>
-          <div className="flex items-center gap-4 text-slate-500 font-medium text-sm">
+      <article className="min-w-0 md:w-3/4">
+        <header className="mb-7 border-b pb-6">
+          <h1 className="text-4xl font-extrabold mb-4">{meta.title}</h1>
+          <div className="flex items-center gap-4 text-muted-foreground font-medium text-sm">
             <span className="flex items-center gap-1.5">
                <FileText className="w-4 h-4" />
                Effective Date: {new Date(meta.updatedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
@@ -62,7 +62,7 @@ export default async function LegalPage({ params }: Props) {
         </header>
 
         {/* MDX Content Renderer */}
-        <section>
+        <section className="leading-7 [overflow-wrap:anywhere] [&_h2]:scroll-mt-28 [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-5 [&_h3]:font-semibold [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-2 [&_a]:underline [&_a]:underline-offset-4 [&_dl]:my-5 [&_dl]:rounded-lg [&_dl]:border [&_dl]:bg-muted/40 [&_dl]:p-5 [&_dt]:text-sm [&_dt]:font-semibold [&_dd+dt]:mt-3">
           <MDXRemote 
             source={content} 
             options={{
@@ -73,7 +73,7 @@ export default async function LegalPage({ params }: Props) {
             }}
           />
         </section>
-      </main>
+      </article>
     </div>
   );
 }
